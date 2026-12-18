@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage Management System prototype</title>
+<meta name="claude:search" content="Clickable UI prototype of a campus Storage Management System. Borrowers search items, view availability calendars, reserve and report damage; storekeepers manage the catalog, check items out and in, audit stock and run maintenance; administrators manage accounts. Sample data, three roles, a screen map of every page. Looks like an inventory and equipment-lending web app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+/* Plan: left sidebar app shell, teal accent on cool slate neutrals, serif only for page titles, mono for unit IDs. */
+:root{--bg:#f3f5f7;--panel:#fff;--ink:#16202a;--mute:#5d6b78;--line:#dde3e8;--accent:#0f766e;--accent-ink:#fff;--accent-soft:#d9f0ed;--ok:#1f7a45;--ok-soft:#dcf2e4;--warn:#9a5b00;--warn-soft:#fdeccb;--bad:#b3261e;--bad-soft:#fbdedb;--info:#2a5db0;--info-soft:#dde8fa;--side:#14232b;--side-ink:#cfdbe1;--f-body:'IBM Plex Sans',system-ui,sans-serif;--f-mono:'IBM Plex Mono',ui-monospace,monospace;--f-disp:'Fraunces',Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f171c;--panel:#17232a;--ink:#e6edf1;--mute:#93a3ae;--line:#2a3943;--accent:#3cc3b5;--accent-ink:#06211e;--accent-soft:#143a38;--ok:#6fd49a;--ok-soft:#173a27;--warn:#f0b455;--warn-soft:#3e2e0f;--bad:#ff8a80;--bad-soft:#44201d;--info:#8db6ff;--info-soft:#182c4d;--side:#0a1115;--side-ink:#aebcc5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f171c;--panel:#17232a;--ink:#e6edf1;--mute:#93a3ae;--line:#2a3943;--accent:#3cc3b5;--accent-ink:#06211e;--accent-soft:#143a38;--ok:#6fd49a;--ok-soft:#173a27;--warn:#f0b455;--warn-soft:#3e2e0f;--bad:#ff8a80;--bad-soft:#44201d;--info:#8db6ff;--info-soft:#182c4d;--side:#0a1115;--side-ink:#aebcc5}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select,textarea{font:inherit;color:inherit}
+</style>
+</head>
+<body>
+<style>
+#app{display:flex;height:100%}
+.side{width:236px;flex:none;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;overflow:auto}
+.brand{padding:18px 18px 12px;color:#fff;font-weight:600;font-size:15px;display:flex;gap:10px;align-items:center}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-style:normal;font-family:var(--f-mono);font-size:12px}
+.nav{padding:6px 10px 16px;display:flex;flex-direction:column;gap:2px}
+.nav h6{margin:14px 8px 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7f929d;font-weight:500}
+.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;color:var(--side-ink);text-decoration:none;cursor:pointer}
+.nav a:hover{background:rgba(255,255,255,.07)}
+.nav a.on{background:var(--accent);color:var(--accent-ink);font-weight:500}
+.nav a small{font-family:var(--f-mono);font-size:10px;opacity:.7}
+.nav .badge{background:var(--bad);color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:10px 24px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top .sp{flex:1}
+.who{display:flex;align-items:center;gap:8px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:12px}
+.content{flex:1;overflow:auto;padding:24px;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font:600 26px/1.15 var(--f-disp);margin:0 0 4px;text-wrap:balance}
+h2{font-size:15px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 20px}
+.uc{font:500 11px var(--f-mono);color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px;vertical-align:middle;margin-left:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.stat b{display:block;font:600 28px var(--f-disp);font-variant-numeric:tabular-nums}.stat span{color:var(--mute)}
+.stat.bad b{color:var(--bad)}.stat.warn b{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--bg)}
+.mono{font-family:var(--f-mono);font-size:12.5px}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:500;white-space:nowrap}
+.p-ok{background:var(--ok-soft);color:var(--ok)}.p-warn{background:var(--warn-soft);color:var(--warn)}.p-bad{background:var(--bad-soft);color:var(--bad)}.p-info{background:var(--info-soft);color:var(--info)}.p-mute{background:var(--line);color:var(--mute)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.dng{color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+label{display:block;font-size:12.5px;color:var(--mute);margin:0 0 4px}
+.f{display:flex;flex-direction:column;margin-bottom:12px}
+input,select,textarea{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+input[type=radio],input[type=checkbox]{width:auto}
+input[readonly]{background:var(--bg);color:var(--mute)}
+.msg{padding:9px 12px;border-radius:8px;margin:0 0 12px}
+.m-ok{background:var(--ok-soft);color:var(--ok)}.m-bad{background:var(--bad-soft);color:var(--bad)}.m-warn{background:var(--warn-soft);color:var(--warn)}.m-info{background:var(--info-soft);color:var(--info)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--accent);border-color:var(--accent);font-weight:500}
+.crumbs{font-size:12.5px;margin-bottom:10px;color:var(--mute)}.crumbs a{color:var(--accent);cursor:pointer}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.modal{position:fixed;inset:0;background:rgba(10,20,26,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.modal>div{background:var(--panel);border-radius:12px;padding:20px;width:min(520px,100%);max-height:90%;overflow:auto;border:1px solid var(--line)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;z-index:30;max-width:90%}
+.login{min-height:100%;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,var(--side),#1c3a42)}
+.login .card{width:min(400px,100%)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{border:1px dashed var(--line);background:none;border-radius:99px;padding:3px 10px;cursor:pointer;font-size:12.5px;color:var(--mute)}
+.chips button:hover{border-color:var(--accent);color:var(--accent)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dh{font-size:11px;color:var(--mute);text-align:center}
+.cal button{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:8px 0;cursor:pointer;font-variant-numeric:tabular-nums}
+.cal button.bk{background:var(--bad-soft);color:var(--bad);cursor:not-allowed;text-decoration:line-through}
+.cal button.pa{opacity:.35;cursor:not-allowed}.cal button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.cal button.rng{background:var(--accent-soft);border-color:var(--accent)}
+.cal button.td{outline:1px solid var(--info)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bar{height:10px;border-radius:5px;background:var(--accent);min-width:2px}
+.qr{width:96px;height:96px;background:#fff;padding:5px;border:1px solid var(--line);border-radius:4px}
+.hist{list-style:none;margin:0;padding:0}.hist li{padding:7px 0 7px 14px;border-left:2px solid var(--line);position:relative}.hist li::before{content:"";position:absolute;left:-5px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.map td:first-child{white-space:nowrap}
+.alert-i{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}.alert-i:last-child{border:0}.alert-i.unread{font-weight:500}
+.flow{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:0 0 14px}
+.flow span{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+@media (max-width:860px){.side{display:none}.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}.content{padding:16px}.mnav{display:block!important}}
+@media (max-width:520px){.g3,.g4{grid-template-columns:1fr}}
+.mnav{display:none;max-width:200px}
+</style>
+<div id="app"></div>
+<script>
+'use strict';
+const TODAY='2026-12-18';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const addDays=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const diffDays=(a,b)=>Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5);
+const fmt=d=>{if(!d)return '';const x=new Date(d+'T00:00:00Z');return x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})};
+const MP=['Needs Maintenance','Under Repair','Retired'];
+
+/* ---------- sample data (all placeholder) ---------- */
+const S={
+ user:null,sel:'I-1',tab:{},pick:{s:null,e:null},calOff:0,fails:0,filter:{q:'',cat:'All',st:'All'},seq:2050,lseq:4,
+ users:[
+  {id:'B-20231',name:'Sara Hassan',role:'Borrower',email:'sara.hassan@example.edu',phone:'+20 100 555 0101',active:true},
+  {id:'B-20245',name:'Omar Nabil',role:'Borrower',email:'omar.nabil@example.edu',phone:'+20 100 555 0102',active:true},
+  {id:'B-20260',name:'Lina Adel',role:'Borrower',email:'lina.adel@example.edu',phone:'+20 100 555 0103',active:false},
+  {id:'K-1001',name:'Karim Fouad',role:'Storekeeper',email:'karim.fouad@example.edu',phone:'+20 100 555 0201',active:true},
+  {id:'A-0001',name:'Mona Salem',role:'Administrator',email:'mona.salem@example.edu',phone:'+20 100 555 0301',active:true}],
+ cats:['Electronics','Audio-visual','Computing','Tools','Lab supplies'],
+ locs:['Lab A / Shelf 2','Lab A / Shelf 4','Store 1 / Cabinet C','Store 1 / Bin 7','Store 2 / Rack 1'],
+ items:[
+  {id:'I-1',name:'Digital oscilloscope',cat:'Electronics',type:'Non-consumable',loc:'Lab A / Shelf 2',desc:'100 MHz, 4-channel bench oscilloscope with two probes.',retired:false,units:['U-1001','U-1002','U-1003']},
+  {id:'I-2',name:'Multimeter',cat:'Electronics',type:'Non-consumable',loc:'Lab A / Shelf 4',desc:'True-RMS handheld multimeter with leads.',retired:false,units:['U-1101','U-1102','U-1103']},
+  {id:'I-3',name:'Soldering station',cat:'Tools',type:'Non-consumable',loc:'Store 1 / Cabinet C',desc:'Temperature-controlled station with stand and tip set.',retired:false,units:['U-1201','U-1202']},
+  {id:'I-4',name:'Projector',cat:'Audio-visual',type:'Non-consumable',loc:'Store 2 / Rack 1',desc:'3000-lumen HDMI projector with carry bag.',retired:false,units:['U-1301','U-1302']},
+  {id:'I-5',name:'Laptop',cat:'Computing',type:'Non-consumable',loc:'Store 2 / Rack 1',desc:'14-inch loan laptop with charger.',retired:false,units:['U-1401','U-1402']}],
+ units:{},
+ cons:[
+  {id:'C-1',name:'Solder wire 0.8 mm',cat:'Lab supplies',unit:'spools',stock:14,thr:10,loc:'Store 1 / Bin 7'},
+  {id:'C-2',name:'AA batteries',cat:'Lab supplies',unit:'packs',stock:6,thr:12,loc:'Store 1 / Bin 7'},
+  {id:'C-3',name:'Isopropyl alcohol',cat:'Lab supplies',unit:'bottles',stock:3,thr:4,loc:'Store 1 / Cabinet C'},
+  {id:'C-4',name:'Printer paper A4',cat:'Lab supplies',unit:'reams',stock:22,thr:10,loc:'Store 2 / Rack 1'}],
+ conLog:[{t:'2026-12-16 11:20',who:'Sara Hassan',item:'AA batteries',qty:2}],
+ resv:[
+  {id:'R-2041',user:'B-20231',item:'I-1',unit:'U-1001',s:'2026-12-22',e:'2026-12-23',ps:'09:00',pe:'15:00',status:'Active'},
+  {id:'R-2042',user:'B-20231',item:'I-4',unit:'U-1301',s:'2026-12-28',e:'2026-12-29',ps:'10:00',pe:'14:00',status:'Active'},
+  {id:'R-2043',user:'B-20245',item:'I-2',unit:'U-1102',s:'2026-12-19',e:'2026-12-21',ps:'09:00',pe:'12:00',status:'Active'},
+  {id:'R-2045',user:'B-20245',item:'I-4',unit:'U-1302',s:'2026-12-28',e:'2026-12-29',ps:'10:00',pe:'14:00',status:'Active'},
+  {id:'R-2044',user:'B-20245',item:'I-5',unit:'U-1401',s:'2026-12-24',e:'2026-12-26',ps:'11:00',pe:'11:00',status:'Active'}],
+ loans:[
+  {id:'L-1',user:'B-20231',unit:'U-1002',item:'I-1',out:'2026-12-16',due:'2026-12-20',ret:null},
+  {id:'L-2',user:'B-20231',unit:'U-1302',item:'I-4',out:'2026-12-17',due:'2026-12-19',ret:null},
+  {id:'L-3',user:'B-20245',unit:'U-1103',item:'I-2',out:'2026-12-10',due:'2026-12-14',ret:null}],
+ dmg:[{id:'D-1',user:'B-20231',unit:'U-1003',desc:'Channel 3 display flickers.',photo:'',t:'2026-12-12',status:'Open'}],
+ alerts:[],
+ audit:null,auditLoc:'Lab A / Shelf 2'
+};
+const stat0={'U-1001':'Reserved','U-1002':'Borrowed','U-1003':'Needs Maintenance','U-1101':'In Storage','U-1102':'Reserved','U-1103':'Overdue','U-1201':'In Storage','U-1202':'Under Repair','U-1301':'Reserved','U-1302':'Borrowed','U-1401':'In Storage','U-1402':'In Storage'};
+S.items.forEach(it=>it.units.forEach(u=>{S.units[u]={id:u,item:it.id,status:stat0[u],holder:null,chg:'2026-12-10 09:00',hist:[{t:'2026-12-01 09:00',x:'Registered. Status In Storage at '+it.loc}]}}));
+S.loans.forEach(l=>{const u=S.units[l.unit];u.holder=l.user;u.hist.push({t:l.out+' 10:00',x:'Checked out to '+uname(l.user)})});
+S.units['U-1003'].hist.push({t:'2026-12-12 15:10',x:'Flagged Needs Maintenance (damage report D-1)'});
+S.units['U-1202'].hist.push({t:'2026-12-11 13:00',x:'Sent for repair'});
+S.alerts=[
+ {id:1,to:'B-20231',kind:'Reminder',t:'2026-12-18 08:00',text:'Return reminder: Projector (U-1302) is due 19 Dec 2026.',read:false,go:'loans'},
+ {id:2,to:'B-20231',kind:'Reminder',t:'2026-12-18 08:00',text:'Pickup reminder: Oscilloscope reservation R-2041 starts 22 Dec 2026, 09:00.',read:false,go:'reservations'},
+ {id:3,to:'B-20245',kind:'Overdue',t:'2026-12-15 08:00',text:'Multimeter (U-1103) was due 14 Dec 2026. Return it to the store. New reservations are blocked.',read:false,go:'loans'},
+ {id:4,to:'K-1001',kind:'Overdue',t:'2026-12-15 08:00',text:'U-1103 Multimeter is overdue (Omar Nabil, 4 days).',read:false,go:'overdue'},
+ {id:5,to:'K-1001',kind:'Low stock',t:'2026-12-17 16:00',text:'AA batteries is at 6 packs, below the threshold of 12.',read:false,go:'consum'},
+ {id:6,to:'K-1001',kind:'Maintenance',t:'2026-12-12 15:10',text:'Damage report D-1 on U-1003 Oscilloscope needs review.',read:true,go:'maint'},
+ {id:7,to:'A-0001',kind:'Maintenance',t:'2026-12-12 15:10',text:'1 unit is waiting for maintenance review.',read:true,go:'reports'}];
+
+/* ---------- helpers ---------- */
+function uname(id){return (S.users.find(u=>u.id===id)||{name:id}).name}
+const item=id=>S.items.find(i=>i.id===id);
+const unitName=u=>{const x=S.units[u];return x?item(x.item).name:u};
+const isB=()=>S.user&&S.user.role==='Borrower',isK=()=>S.user&&S.user.role==='Storekeeper',isA=()=>S.user&&S.user.role==='Administrator';
+const hasOverdue=uid=>S.loans.some(l=>l.user===uid&&!l.ret&&l.due<TODAY);
+const stPill=s=>`<span class="pill ${({'In Storage':'p-ok','Reserved':'p-info','Borrowed':'p-info','Overdue':'p-bad','Needs Maintenance':'p-warn','Under Repair':'p-warn','Retired':'p-mute'})[s]||'p-mute'}">${esc(s)}</span>`;
+const setStatus=(uid,st,why)=>{const u=S.units[uid];u.status=st;u.chg=TODAY+' 10:30';u.hist.push({t:TODAY+' 10:30',x:why||('Status set to '+st)})};
+const notify=(to,kind,text,go)=>S.alerts.unshift({id:Date.now()+Math.random(),to,kind,t:TODAY+' 10:30',text,read:false,go});
+const bookable=uid=>!MP.includes(S.units[uid].status);
+function busy(uid,s,e,skip){
+ if(S.resv.some(r=>r.id!==skip&&r.status==='Active'&&r.unit===uid&&r.s<=e&&s<=r.e))return true;
+ return S.loans.some(l=>!l.ret&&l.unit===uid&&TODAY<=e&&s<=l.due);
+}
+const freeUnit=(it,s,e,skip)=>it.units.find(u=>bookable(u)&&!busy(u,s,e,skip));
+const avail=it=>it.units.filter(u=>S.units[u].status==='In Storage').length;
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+function modal(html){closeModal();const d=document.createElement('div');d.className='modal';d.id='modal';d.innerHTML='<div role="dialog" aria-modal="true">'+html+'</div>';d.addEventListener('click',e=>{if(e.target===d)closeModal()});document.body.append(d)}
+function closeModal(){const m=$('#modal');if(m)m.remove()}
+const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+function qr(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;let r='',n=21;const on=(x,y)=>{const f=(a,b)=>(x<7&&y<7)||(x>n-8&&y<7)||(x<7&&y>n-8);if(f()){const lx=x%(n-7<x?n-7:1);const bx=(x<7?x:x-(n-7)),by=(y<7?y:y-(n-7));return bx===0||bx===6||by===0||by===6||(bx>1&&bx<5&&by>1&&by<5)}h=(h*1664525+1013904223)>>>0;return (h>>>16)&1};for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(on(x,y))r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;return `<svg class="qr" viewBox="-1 -1 23 23" aria-label="QR label for ${id}"><g fill="#111">${r}</g></svg>`}
+
+/* ---------- routes ---------- */
+const NAV={
+ Borrower:[['Overview',['dashboard']],['Items',['browse','request']],['My activity',['reservations','loans']],['Account',['alerts','profile']]],
+ Storekeeper:[['Overview',['dashboard']],['Catalog',['browse','k-catalog','k-cats','k-units']],['Stock',['k-track','k-audit','consum','request']],['Lending',['k-checkout','k-return','overdue','k-resv']],['Upkeep',['maint','reports']],['Account',['alerts','profile']]],
+ Administrator:[['Overview',['dashboard']],['Administration',['a-accounts','reports']],['Inventory',['browse','k-track']],['Account',['alerts','profile']]]};
+const R={};
+const route=(id,title,uc,fn,extra={})=>R[id]={id,title,uc,fn,...extra};
+const unread=()=>S.alerts.filter(a=>a.to===S.user.id&&!a.read).length;
+
+function render(){
+ const h=(location.hash||'#login').slice(1);
+ const pub=['login','forgot','reset'].includes(h);
+ if(!S.user&&!pub){location.hash='#login';return}
+ if(pub){$('#app').innerHTML=R[h].fn();return}
+ const r=R[h]||R.dashboard;
+ const nav=NAV[S.user.role].map(([g,ids])=>`<h6>${g}</h6>`+ids.map(i=>`<a data-go="${i}" class="${i===r.id?'on':''}">${R[i].title}${i==='alerts'&&unread()?`<span class="badge">${unread()}</span>`:`<small>${R[i].uc}</small>`}</a>`).join('')).join('');
+ const opts=Object.keys(R).filter(k=>!['login','forgot','reset'].includes(k)).map(k=>`<option value="${k}" ${k===r.id?'selected':''}>${R[k].title}</option>`).join('');
+ $('#app').innerHTML=`<aside class="side"><div class="brand"><i>SMS</i>Storage Management</div><nav class="nav">${nav}<h6>Prototype</h6><a data-go="map" class="${r.id==='map'?'on':''}">Screen map<small>all</small></a></nav></aside>
+ <div class="main"><header class="top"><select class="mnav" aria-label="Go to page" id="mnav">${opts}</select><span class="sp"></span>
+ <span class="pill p-info">${S.user.role}</span><div class="who"><span class="av">${S.user.name.split(' ').map(x=>x[0]).join('')}</span><span>${esc(S.user.name)}</span></div>
+ <button class="btn sm" data-go="alerts" aria-label="Alerts">Alerts${unread()?' ('+unread()+')':''}</button><button class="btn sm" data-a="logout">Log out</button></header>
+ <main class="content"><div class="wrap">${r.fn()}</div></main></div>`;
+ const mn=$('#mnav');if(mn)mn.onchange=e=>go(e.target.value);
+}
+function go(id){if(location.hash==='#'+id)render();else location.hash='#'+id}
+const head=(r,sub)=>`<h1>${r.title}${r.uc?`<span class="uc">${r.uc}</span>`:''}</h1><p class="sub">${sub||''}</p>`;
+const ucOf=(r)=>r.uc;
+
+/* ---------- auth ---------- */
+route('login','Log in','UC-1',()=>`<div class="login"><div class="card"><h1 style="margin-bottom:2px">Storage Management</h1><p class="sub">Sign in with your organization ID.</p>
+<div id="lmsg"></div>
+<div class="f"><label for="oid">Organization ID</label><input id="oid" autocomplete="username" placeholder="e.g. B-20231"></div>
+<div class="f"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
+<button class="btn pri" style="width:100%" data-a="login">Log in</button>
+<p style="margin:12px 0 4px"><a href="#forgot" style="color:var(--accent)">Forgot password?</a></p>
+<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><label>Prototype shortcuts (any password works for these)</label>
+<div class="chips"><button data-a="demo" data-v="B-20231">Borrower</button><button data-a="demo" data-v="K-1001">Storekeeper</button><button data-a="demo" data-v="A-0001">Administrator</button><button data-a="demo" data-v="B-20245">Borrower with overdue item</button><button data-a="demo" data-v="B-20260">Deactivated account</button></div>
+<p class="sub" style="margin:12px 0 0;font-size:12.5px">Five wrong passwords lock the account for 15 minutes (FR1.2). The password shown here is a placeholder: use demo.</p></div></div>`,{public:true});
+route('forgot','Forgot password','UC-1',()=>`<div class="login"><div class="card"><div class="crumbs"><a href="#login">Back to log in</a></div><h1>Reset your password</h1><p class="sub">We email a reset link, valid for 30 minutes, to the address on your account.</p><div id="fmsg"></div>
+<div class="f"><label for="foid">Organization ID</label><input id="foid" placeholder="e.g. B-20231"></div><button class="btn pri" data-a="sendreset">Send reset link</button></div></div>`,{public:true});
+route('reset','Set new password','UC-1',()=>`<div class="login"><div class="card"><h1>Set a new password</h1><p class="sub">This link works once and expires 30 minutes after it was sent.</p><div id="rmsg"></div>
+<div class="f"><label for="np">New password</label><input id="np" type="password"></div><div class="f"><label for="np2">Repeat new password</label><input id="np2" type="password"></div><button class="btn pri" data-a="setpw">Save password</button></div></div>`,{public:true});
+
+/* ---------- dashboard (UC-23) ---------- */
+route('dashboard','Dashboard','UC-23',()=>{
+ const r=R.dashboard;const me=S.user;
+ if(isB()){
+  const loans=S.loans.filter(l=>l.user===me.id&&!l.ret),rs=S.resv.filter(x=>x.user===me.id&&x.status==='Active');
+  const od=hasOverdue(me.id);
+  return head(r,'Your loans, reservations and alerts in one place.')+(od?`<div class="msg m-bad">You have an overdue item. New reservations are blocked until you return it.</div>`:'')+
+  `<div class="grid g3" style="margin-bottom:14px"><div class="card stat"><b>${loans.length}</b><span>Items on loan</span></div><div class="card stat"><b>${rs.length}</b><span>Upcoming reservations</span></div><div class="card stat ${unread()?'warn':''}"><b>${unread()}</b><span>Unread alerts</span></div></div>
+  <div class="grid g2"><div class="card"><h2>On loan now</h2>${loanTable(loans,false)}<div style="margin-top:10px"><button class="btn sm" data-go="loans">Open my loans</button></div></div>
+  <div class="card"><h2>Upcoming reservations</h2>${rs.length?`<table><tbody>${rs.map(x=>`<tr><td>${esc(item(x.item).name)}</td><td>${fmt(x.s)} to ${fmt(x.e)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No reservations.</div>'}<div class="row" style="margin-top:10px"><button class="btn sm" data-go="reservations">Manage</button><button class="btn sm pri" data-go="browse">Reserve equipment</button></div></div></div>`;
+ }
+ if(isK()){
+  const od=S.loans.filter(l=>!l.ret&&l.due<TODAY).length,low=S.cons.filter(c=>c.stock<=c.thr).length,mt=Object.values(S.units).filter(u=>u.status==='Needs Maintenance').length;
+  const pick=S.resv.filter(x=>x.status==='Active'&&x.s<=addDays(TODAY,1)),due=S.loans.filter(l=>!l.ret&&l.due<=addDays(TODAY,1));
+  return head(r,'What needs attention at the store today.')+`<div class="grid g4" style="margin-bottom:14px"><div class="card stat ${od?'bad':''}"><b>${od}</b><span>Overdue units</span></div><div class="card stat ${low?'warn':''}"><b>${low}</b><span>Consumables at or below threshold</span></div><div class="card stat ${mt?'warn':''}"><b>${mt}</b><span>Units needing maintenance</span></div><div class="card stat"><b>${pick.length}</b><span>Pickups today or tomorrow</span></div></div>
+  <div class="grid g2"><div class="card"><h2>Due back today or tomorrow</h2>${due.length?`<table><tbody>${due.map(l=>`<tr><td class="mono">${l.unit}</td><td>${esc(unitName(l.unit))}</td><td>${esc(uname(l.user))}</td><td>${fmt(l.due)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nothing due.</div>'}</div>
+  <div class="card"><h2>Quick actions</h2><div class="row"><button class="btn pri" data-go="k-checkout">Check out</button><button class="btn pri" data-go="k-return">Return</button><button class="btn" data-go="k-audit">Start audit</button><button class="btn" data-go="consum">Restock</button><button class="btn" data-go="overdue">Overdue list</button></div></div></div>`;
+ }
+ const act=S.users.filter(u=>u.active).length;
+ return head(r,'Accounts and system health at a glance.')+`<div class="grid g4" style="margin-bottom:14px"><div class="card stat"><b>${S.users.length}</b><span>Accounts</span></div><div class="card stat"><b>${act}</b><span>Active</span></div><div class="card stat"><b>${Object.keys(S.units).length}</b><span>Registered units</span></div><div class="card stat bad"><b>${S.loans.filter(l=>!l.ret&&l.due<TODAY).length}</b><span>Overdue units</span></div></div>
+ <div class="card"><h2>Admin actions</h2><div class="row"><button class="btn pri" data-go="a-accounts">Manage accounts</button><button class="btn" data-go="reports">Open reports</button><button class="btn" data-go="browse">View inventory</button></div></div>`;
+});
+function loanTable(ls,showUser){
+ if(!ls.length)return '<div class="empty">Nothing on loan.</div>';
+ return `<div class="tw"><table><thead><tr><th>Unit</th><th>Item</th>${showUser?'<th>Borrower</th>':''}<th>Out</th><th>Due</th><th>Status</th></tr></thead><tbody>${ls.map(l=>`<tr><td class="mono">${l.unit}</td><td>${esc(unitName(l.unit))}</td>${showUser?`<td>${esc(uname(l.user))}</td>`:''}<td>${fmt(l.out)}</td><td>${fmt(l.due)}</td><td>${l.due<TODAY?'<span class="pill p-bad">Overdue '+diffDays(l.due,TODAY)+' d</span>':'<span class="pill p-info">On loan</span>'}</td></tr>`).join('')}</tbody></table></div>`}
+
+/* ---------- profile (UC-2) ---------- */
+route('profile','My profile','UC-2',()=>{const u=S.user;return head(R.profile,'Update your phone and email. Organization ID and role are read-only.')+
+`<div class="card" style="max-width:560px"><div id="pmsg"></div><div class="f"><label>Organization ID</label><input value="${esc(u.id)}" readonly></div><div class="f"><label>Role</label><input value="${u.role}" readonly></div>
+<div class="f"><label for="pphone">Phone number</label><input id="pphone" value="${esc(u.phone)}"></div><div class="f"><label for="pemail">Email address</label><input id="pemail" value="${esc(u.email)}"></div>
+<button class="btn pri" data-a="saveprofile">Save changes</button></div>`});
+
+/* ---------- alerts (UC-22, UC-21) ---------- */
+route('alerts','Alert center','UC-22',()=>{const mine=S.alerts.filter(a=>a.to===S.user.id);const f=S.tab.al||'All';const list=mine.filter(a=>f==='All'||a.kind===f);
+ const kinds=['All',...new Set(mine.map(a=>a.kind))];
+ return head(R.alerts,'Reminders (UC-21), overdue notices and inventory or maintenance alerts. Delivered by email and push.')+
+ `<div class="row" style="margin-bottom:10px"><div class="tabs sp" style="margin:0;border:0">${kinds.map(k=>`<button class="${k===f?'on':''}" data-a="altab" data-v="${k}">${k}</button>`).join('')}</div><button class="btn sm" data-a="readall">Mark all read</button></div>
+ <div class="card">${list.length?list.map(a=>`<div class="alert-i ${a.read?'':'unread'}"><span class="pill ${({Reminder:'p-info',Overdue:'p-bad','Low stock':'p-warn',Maintenance:'p-warn'})[a.kind]}">${a.kind}</span><div class="sp"><div>${esc(a.text)}</div><small style="color:var(--mute)">${a.t}</small></div><button class="btn sm" data-a="openalert" data-v="${a.id}">Open</button></div>`).join(''):'<div class="empty">No alerts.</div>'}</div>`});
+
+/* ---------- browse + item detail (UC-7, UC-12, UC-13) ---------- */
+route('browse','Browse items','UC-7',()=>{const f=S.filter;
+ const rows=S.items.filter(it=>!it.retired).filter(it=>(f.cat==='All'||it.cat===f.cat)&&(f.q===''||(it.name+' '+it.units.join(' ')).toLowerCase().includes(f.q.toLowerCase()))&&(f.st==='All'||(f.st==='Available'?avail(it)>0:avail(it)===0)));
+ const cons=S.cons.filter(c=>f.st==='All'&&(f.cat==='All'||c.cat===f.cat)&&(f.q===''||c.name.toLowerCase().includes(f.q.toLowerCase())));
+ return head(R.browse,'Search by name, category or unit ID, and filter by availability.')+
+ `<div class="card" style="margin-bottom:14px"><div class="grid g3"><div class="f" style="margin:0"><label for="bq">Search</label><input id="bq" value="${esc(f.q)}" placeholder="Name or unit ID, e.g. U-1101"></div><div class="f" style="margin:0"><label for="bc">Category</label><select id="bc"><option>All</option>${S.cats.map(c=>`<option ${c===f.cat?'selected':''}>${c}</option>`).join('')}</select></div><div class="f" style="margin:0"><label for="bs">Availability</label><select id="bs">${['All','Available','Unavailable'].map(c=>`<option ${c===f.st?'selected':''}>${c}</option>`).join('')}</select></div></div></div>
+ <div class="card tw"><table><thead><tr><th>Item</th><th>Category</th><th>Home location</th><th>Available units</th><th></th></tr></thead><tbody>${rows.map(it=>`<tr class="click" data-a="openitem" data-v="${it.id}"><td><b>${esc(it.name)}</b><div class="mono" style="color:var(--mute)">${it.id}</div></td><td>${it.cat}</td><td>${it.loc}</td><td>${avail(it)} of ${it.units.length} ${avail(it)?'<span class="pill p-ok">Available</span>':'<span class="pill p-warn">None free now</span>'}</td><td><button class="btn sm">View</button></td></tr>`).join('')}${cons.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="mono" style="color:var(--mute)">${c.id} · consumable</div></td><td>${c.cat}</td><td>${c.loc}</td><td>${c.stock} ${c.unit} ${c.stock<=c.thr?'<span class="pill p-warn">Low</span>':'<span class="pill p-ok">In stock</span>'}</td><td><button class="btn sm" data-a="reqfor" data-v="${c.id}">Request</button></td></tr>`).join('')}</tbody></table>${rows.length+cons.length?'':'<div class="empty">No items match. Clear the filters and try again.</div>'}</div>`});
+
+function calHtml(it){
+ const base=new Date(Date.UTC(2026,11+S.calOff,1));const y=base.getUTCFullYear(),m=base.getUTCMonth();const first=(base.getUTCDay()+6)%7;const n=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+ let c=['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<div class="dh">${d}</div>`).join('')+'<div></div>'.repeat(first);
+ for(let d=1;d<=n;d++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const past=ds<TODAY,bk=!past&&!freeUnit(it,ds,ds);const p=S.pick;
+  const cls=[past?'pa':bk?'bk':'',p.s===ds||p.e===ds?'sel':(p.s&&p.e&&ds>p.s&&ds<p.e?'rng':''),ds===TODAY?'td':''].join(' ');
+  c+=`<button class="${cls}" ${past||bk?'disabled':''} data-a="pickday" data-v="${ds}" aria-label="${fmt(ds)}${bk?' booked':''}">${d}</button>`}
+ return `<div class="row" style="margin-bottom:8px"><button class="btn sm" data-a="calnav" data-v="-1">Previous</button><b class="sp" style="text-align:center">${base.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</b><button class="btn sm" data-a="calnav" data-v="1">Next</button></div><div class="cal">${c}</div>
+ <div class="legend"><span><i style="background:var(--bad-soft)"></i>Booked</span><span><i style="background:var(--panel);border:1px solid var(--line)"></i>Free</span><span><i style="background:var(--accent)"></i>Your selection</span><span><i style="outline:1px solid var(--info)"></i>Today</span></div>`}
+route('item','Item details','UC-12',()=>{const it=item(S.sel)||S.items[0];const p=S.pick;
+ const hidden=it.units.filter(u=>MP.includes(S.units[u].status)).length;
+ return `<div class="crumbs"><a data-go="browse">Browse items</a> / ${esc(it.name)}</div>`+head(R.item,esc(it.desc))+
+ `<div class="grid g2"><div class="card"><h2>Details</h2><table><tbody><tr><td>Category</td><td>${it.cat}</td></tr><tr><td>Home location</td><td>${it.loc}</td></tr><tr><td>Type</td><td>${it.type}</td></tr><tr><td>Item ID</td><td class="mono">${it.id}</td></tr></tbody></table>
+ <h2 style="margin-top:16px">Units</h2><table><tbody>${it.units.map(u=>`<tr><td class="mono">${u}</td><td>${stPill(S.units[u].status)}</td></tr>`).join('')}</tbody></table>${hidden?`<p class="sub" style="font-size:12.5px;margin:10px 0 0">${hidden} unit${hidden>1?'s are':' is'} hidden from the calendar while in maintenance, repair or retired (FR12.4).</p>`:''}</div>
+ <div class="card"><h2>Availability calendar</h2>${calHtml(it)}
+ ${isB()?`<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h2>Reserve this item</h2><div id="rmsg"></div>${p.s?`<p>Pickup <b>${fmt(p.s)}</b> to return <b>${fmt(p.e||p.s)}</b></p>`:'<p class="sub">Pick a start day, then an end day.</p>'}
+ <div class="grid g2"><div class="f"><label for="ps">Pickup time</label><select id="ps">${['09:00','10:00','11:00','12:00','14:00'].map(t=>`<option>${t}</option>`).join('')}</select></div><div class="f"><label for="pe">Return time</label><select id="pe">${['12:00','14:00','15:00','16:00'].map(t=>`<option>${t}</option>`).join('')}</select></div></div>
+ <button class="btn pri" data-a="reserve" ${p.s?'':'disabled'}>Reserve</button>`:`<p class="sub" style="margin-top:14px">Only borrowers can reserve. Sign in as a borrower to try the booking flow.</p>`}</div></div>`},{hide:true});
+
+/* ---------- borrower: reservations, loans (UC-14, UC-18) ---------- */
+route('reservations','My reservations','UC-14',()=>{const rs=S.resv.filter(r=>r.user===S.user.id);
+ return head(R.reservations,'Change a time slot or cancel before the pickup time. The slot is released on the calendar.')+`<div class="card tw">${rs.length?`<table><thead><tr><th>ID</th><th>Item</th><th>Unit</th><th>Pickup</th><th>Return</th><th>Status</th><th></th></tr></thead><tbody>${rs.map(r=>`<tr><td class="mono">${r.id}</td><td>${esc(item(r.item).name)}</td><td class="mono">${r.unit}</td><td>${fmt(r.s)} ${r.ps}</td><td>${fmt(r.e)} ${r.pe}</td><td>${r.status==='Active'?'<span class="pill p-info">Active</span>':'<span class="pill p-mute">'+r.status+'</span>'}</td><td>${r.status==='Active'?`<button class="btn sm" data-a="chgres" data-v="${r.id}">Change slot</button> <button class="btn sm dng" data-a="cancelres" data-v="${r.id}">Cancel</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No reservations yet. Browse items to make one.</div>'}</div>`});
+route('loans','My loans','UC-18',()=>{const ls=S.loans.filter(l=>l.user===S.user.id&&!l.ret);
+ return head(R.loans,'Items you hold now. Report damage on any of them, with an optional photo up to 5 MB.')+`<div class="card tw">${ls.length?`<table><thead><tr><th>Unit</th><th>Item</th><th>Out</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${ls.map(l=>`<tr><td class="mono">${l.unit}</td><td>${esc(unitName(l.unit))}</td><td>${fmt(l.out)}</td><td>${fmt(l.due)}</td><td>${l.due<TODAY?'<span class="pill p-bad">Overdue</span>':'<span class="pill p-info">On loan</span>'}</td><td><button class="btn sm" data-a="dmg" data-v="${l.unit}">Report damage</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">You have no items on loan.</div>'}</div>`});
+
+/* ---------- consumables request (UC-10) + restock (UC-11) ---------- */
+route('request','Request consumables','UC-10',()=>{const sel=S.reqSel||S.cons[0].id;
+ return head(R.request,'Stock is deducted straight away. There is no return date.')+`<div class="grid g2"><div class="card"><div id="qmsg"></div><div class="f"><label for="qi">Consumable</label><select id="qi">${S.cons.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)} (${c.stock} ${c.unit} in stock)</option>`).join('')}</select></div><div class="f"><label for="qq">Quantity</label><input id="qq" type="number" min="1" value="1"></div><button class="btn pri" data-a="submitreq">Submit request</button></div>
+ <div class="card"><h2>Recent requests</h2>${S.conLog.length?`<table><tbody>${S.conLog.map(l=>`<tr><td>${l.t}</td><td>${esc(l.who)}</td><td>${esc(l.item)}</td><td>${l.qty}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">None yet.</div>'}</div></div>`});
+route('consum','Consumables stock','UC-11',()=>head(R.consum,'Record restocks, set replacement thresholds and see items at or below threshold.')+
+ `<div class="card tw"><table><thead><tr><th>Item</th><th>Location</th><th>Stock</th><th>Threshold</th><th>Status</th><th></th></tr></thead><tbody>${S.cons.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="mono" style="color:var(--mute)">${c.id}</div></td><td>${c.loc}</td><td>${c.stock} ${c.unit}</td><td>${c.thr}</td><td>${c.stock<=c.thr?'<span class="pill p-warn">At or below threshold</span>':'<span class="pill p-ok">OK</span>'}</td><td><button class="btn sm" data-a="restock" data-v="${c.id}">Record restock</button> <button class="btn sm" data-a="setthr" data-v="${c.id}">Set threshold</button></td></tr>`).join('')}</tbody></table></div>`);
+
+/* ---------- storekeeper: catalog, categories, units (UC-4,5,6) ---------- */
+route('k-catalog','Item catalog','UC-4',()=>head(R['k-catalog'],'Add, edit or retire items. Retired items leave borrowing but keep their history.')+
+ `<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="btn pri" data-a="additem">Add item</button></div><div class="card tw"><table><thead><tr><th>Item</th><th>Category</th><th>Type</th><th>Home location</th><th>Units</th><th>Status</th><th></th></tr></thead><tbody>${S.items.map(it=>`<tr><td><b>${esc(it.name)}</b><div class="mono" style="color:var(--mute)">${it.id}</div></td><td>${it.cat}</td><td>${it.type}</td><td>${it.loc}</td><td>${it.units.length}</td><td>${it.retired?'<span class="pill p-mute">Retired</span>':'<span class="pill p-ok">Active</span>'}</td><td>${it.retired?'':`<button class="btn sm" data-a="edititem" data-v="${it.id}">Edit</button> <button class="btn sm dng" data-a="retireitem" data-v="${it.id}">Retire</button>`}</td></tr>`).join('')}</tbody></table></div>`);
+route('k-cats','Categories and locations','UC-5',()=>head(R['k-cats'],'Every item has exactly one category and one home location.')+
+ `<div class="grid g2"><div class="card"><div class="row"><h2 class="sp" style="margin:0">Categories</h2><button class="btn sm pri" data-a="addcat">New category</button></div><table><tbody>${S.cats.map(c=>`<tr><td>${esc(c)}</td><td style="text-align:right"><button class="btn sm" data-a="rencat" data-v="${esc(c)}">Rename</button> <button class="btn sm dng" data-a="delcat" data-v="${esc(c)}">Delete</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><div class="row"><h2 class="sp" style="margin:0">Storage locations</h2><button class="btn sm pri" data-a="addloc">New location</button></div><table><tbody>${S.locs.map(c=>`<tr><td>${esc(c)}</td><td style="text-align:right;color:var(--mute)">room / shelf or bin</td></tr>`).join('')}</tbody></table></div></div>`);
+route('k-units','Unit IDs and QR labels','UC-6',()=>head(R['k-units'],'Each physical unit gets a unique ID that is never reused, and a printable QR label.')+
+ `<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="btn pri" data-a="regunit">Register new unit</button></div><div class="grid g3">${Object.values(S.units).map(u=>`<div class="card"><div class="row" style="align-items:flex-start">${qr(u.id)}<div class="sp"><div class="mono"><b>${u.id}</b></div><div>${esc(item(u.item).name)}</div><div style="margin-top:6px">${stPill(u.status)}</div></div></div><button class="btn sm" style="margin-top:10px" data-a="label" data-v="${u.id}">Preview label</button></div>`).join('')}</div>`);
+
+/* ---------- tracking (UC-8) ---------- */
+route('k-track','Track units','UC-8',()=>head(R['k-track'],'Current status, holder and last change for every unit. Open a unit for its full movement history.')+
+ `<div class="card tw"><table><thead><tr><th>Unit</th><th>Item</th><th>Status</th><th>Holder</th><th>Last change</th></tr></thead><tbody>${Object.values(S.units).map(u=>`<tr class="click" data-a="hist" data-v="${u.id}"><td class="mono">${u.id}</td><td>${esc(item(u.item).name)}</td><td>${stPill(u.status)}</td><td>${u.holder&&['Borrowed','Overdue'].includes(u.status)?esc(uname(u.holder)):'<span style="color:var(--mute)">None</span>'}</td><td>${u.chg}</td></tr>`).join('')}</tbody></table></div>`);
+
+/* ---------- audit (UC-9) ---------- */
+route('k-audit','Audit inventory','UC-9',()=>{const a=S.audit;
+ const units=Object.values(S.units).filter(u=>item(u.item).loc===S.auditLoc);
+ if(!a)return head(R['k-audit'],'Count what is on the shelf and compare it with the system.')+`<div class="card" style="max-width:520px"><div class="f"><label for="aloc">Storage location</label><select id="aloc">${S.locs.map(l=>`<option ${l===S.auditLoc?'selected':''}>${l}</option>`).join('')}</select></div><p class="sub">${units.length} recorded unit${units.length===1?'':'s'} at this location.</p><button class="btn pri" data-a="startaudit">Start audit session</button></div>`;
+ if(a.done){return head(R['k-audit'],'Discrepancies between recorded and counted items.')+`<div class="card"><h2>${esc(a.loc)}</h2>${a.diffs.length?`<div id="admsg"></div><table><thead><tr><th>Unit</th><th>Recorded</th><th>Counted</th></tr></thead><tbody>${a.diffs.map(d=>`<tr><td class="mono">${d.u}</td><td>${d.rec}</td><td>${d.cnt}</td></tr>`).join('')}</tbody></table><div class="f" style="margin-top:12px"><label for="areason">Reason for adjustment</label><input id="areason" placeholder="e.g. Unit moved to Lab B without a scan"></div><div class="row"><button class="btn pri" data-a="confirmadj">Confirm adjustments</button><button class="btn" data-a="endaudit">Close without changes</button></div>`:`<div class="msg m-ok">No discrepancies. Counts match the records.</div><button class="btn" data-a="endaudit">Close audit</button>`}</div>`}
+ return head(R['k-audit'],'Scan unit IDs or tick each unit you can see.')+`<div class="card"><h2>Session at ${esc(a.loc)}</h2><div class="row" style="margin-bottom:10px"><input id="ascan" placeholder="Scan or type a unit ID, then press Add" style="max-width:300px"><button class="btn" data-a="auditadd">Add</button></div>
+ <table><thead><tr><th>Counted</th><th>Unit</th><th>Item</th><th>Recorded status</th></tr></thead><tbody>${a.units.map(u=>`<tr><td><input type="checkbox" id="ac-${u}" ${a.seen.includes(u)?'checked':''} data-a="auditsee" data-v="${u}" aria-label="Counted ${u}"></td><td class="mono">${u}</td><td>${esc(unitName(u))}</td><td>${stPill(S.units[u].status)}</td></tr>`).join('')}</tbody></table><div style="margin-top:12px"><button class="btn pri" data-a="finishaudit">Finish and list discrepancies</button></div></div>`});
+
+/* ---------- checkout / return / overdue (UC-15,16,17) ---------- */
+route('k-checkout','Check out','UC-15',()=>head(R['k-checkout'],'Scan the unit ID and the borrower’s organization ID.')+`<div class="grid g2"><div class="card"><div id="comsg"></div><div class="f"><label for="cu">Unit ID</label><input id="cu" placeholder="e.g. U-1101" autocomplete="off"></div><div class="f"><label for="cb">Borrower organization ID</label><input id="cb" placeholder="e.g. B-20231" autocomplete="off"></div><button class="btn pri" data-a="checkout">Check out</button><div class="chips" style="margin-top:12px"><button data-a="fillco" data-v="U-1101|B-20231">Valid example</button><button data-a="fillco" data-v="U-1003|B-20231">Needs maintenance</button><button data-a="fillco" data-v="U-1201|B-20245">Borrower with overdue</button><button data-a="fillco" data-v="U-9999|B-20231">Unknown unit</button></div></div>
+ <div class="card"><h2>Rules checked</h2><ul style="margin:0;padding-left:18px;line-height:1.8"><li>Unit ID must exist (FR6.3)</li><li>Unit must not be flagged Needs Maintenance (FR15.3)</li><li>Borrower must have no overdue item (FR15.3)</li><li>Linked to the borrower’s reservation; due time comes from the return slot (FR15.2)</li></ul></div></div>`);
+route('k-return','Return','UC-16',()=>head(R['k-return'],'Scan the unit ID and record its condition.')+`<div class="card" style="max-width:560px"><div id="remsg"></div><div class="f"><label for="ru">Unit ID</label><input id="ru" placeholder="e.g. U-1002" autocomplete="off"></div><div class="f"><label>Condition at return</label><div class="row"><label style="margin:0;color:var(--ink)"><input type="radio" name="cond" value="Good" checked> Good</label><label style="margin:0;color:var(--ink)"><input type="radio" name="cond" value="Damaged"> Damaged</label></div></div><div class="f"><label for="rn">Note (optional)</label><textarea id="rn" rows="2"></textarea></div><button class="btn pri" data-a="doreturn">Register return</button><div class="chips" style="margin-top:12px"><button data-a="fillre" data-v="U-1002">U-1002</button><button data-a="fillre" data-v="U-1103">U-1103 (overdue)</button><button data-a="fillre" data-v="U-1101">U-1101 (not on loan)</button></div></div>`);
+route('overdue','Overdue items','UC-17',()=>{const ls=S.loans.filter(l=>!l.ret&&l.due<TODAY);return head(R.overdue,'Units past their due time, with borrower and days overdue. Borrowers with an overdue unit cannot reserve (FR17.3).')+`<div class="card tw">${ls.length?`<table><thead><tr><th>Unit</th><th>Item</th><th>Borrower</th><th>Due</th><th>Days overdue</th><th></th></tr></thead><tbody>${ls.map(l=>`<tr><td class="mono">${l.unit}</td><td>${esc(unitName(l.unit))}</td><td>${esc(uname(l.user))}<div class="mono" style="color:var(--mute)">${l.user}</div></td><td>${fmt(l.due)}</td><td><span class="pill p-bad">${diffDays(l.due,TODAY)}</span></td><td><button class="btn sm" data-a="nudge" data-v="${l.id}">Send reminder</button> <button class="btn sm" data-go="k-return">Register return</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No overdue units.</div>'}</div>`});
+route('k-resv','All reservations','UC-14',()=>head(R['k-resv'],'A storekeeper can cancel any reservation, with a reason.')+`<div class="card tw"><table><thead><tr><th>ID</th><th>Borrower</th><th>Item</th><th>Unit</th><th>Pickup</th><th>Return</th><th>Status</th><th></th></tr></thead><tbody>${S.resv.map(r=>`<tr><td class="mono">${r.id}</td><td>${esc(uname(r.user))}</td><td>${esc(item(r.item).name)}</td><td class="mono">${r.unit}</td><td>${fmt(r.s)} ${r.ps}</td><td>${fmt(r.e)} ${r.pe}</td><td>${r.status==='Active'?'<span class="pill p-info">Active</span>':'<span class="pill p-mute">'+r.status+'</span>'}</td><td>${r.status==='Active'?`<button class="btn sm dng" data-a="skcancel" data-v="${r.id}">Cancel</button>`:''}</td></tr>`).join('')}</tbody></table></div>`);
+
+/* ---------- maintenance (UC-18 review, 19, 20) ---------- */
+route('maint','Maintenance','UC-19',()=>{const us=Object.values(S.units).filter(u=>['Needs Maintenance','Under Repair'].includes(u.status));
+ return head(R.maint,'Flag units, send them for repair, restore them when fixed (UC-20), or retire them.')+
+ `<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="btn pri" data-a="flag">Flag a unit</button></div><div class="card tw" style="margin-bottom:14px"><h2>Units in maintenance</h2>${us.length?`<table><thead><tr><th>Unit</th><th>Item</th><th>Status</th><th>Since</th><th></th></tr></thead><tbody>${us.map(u=>`<tr><td class="mono">${u.id}</td><td>${esc(item(u.item).name)}</td><td>${stPill(u.status)}</td><td>${u.chg}</td><td>${u.status==='Needs Maintenance'?`<button class="btn sm" data-a="torepair" data-v="${u.id}">Send for repair</button> `:`<button class="btn sm pri" data-a="restore" data-v="${u.id}">Restore to storage</button> `}<button class="btn sm dng" data-a="retireunit" data-v="${u.id}">Retire</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No units in maintenance.</div>'}</div>
+ <div class="card tw"><h2>Damage reports</h2><table><thead><tr><th>ID</th><th>Unit</th><th>Reported by</th><th>Description</th><th>Photo</th><th>Date</th></tr></thead><tbody>${S.dmg.map(d=>`<tr><td class="mono">${d.id}</td><td class="mono">${d.unit}</td><td>${esc(uname(d.user))}</td><td>${esc(d.desc)}</td><td>${d.photo?esc(d.photo):'<span style="color:var(--mute)">None</span>'}</td><td>${d.t}</td></tr>`).join('')}</tbody></table></div>`});
+
+/* ---------- reports (UC-24) ---------- */
+function reportData(k){
+ if(k==='Inventory status'){const c={};Object.values(S.units).forEach(u=>c[u.status]=(c[u.status]||0)+1);return{cols:['Status','Units'],rows:Object.entries(c)}}
+ if(k==='Borrowing activity'){return{cols:['Loan','Unit','Item','Borrower','Out','Due','Returned'],rows:S.loans.map(l=>[l.id,l.unit,unitName(l.unit),uname(l.user),l.out,l.due,l.ret||'Open'])}}
+ if(k==='Overdue units'){return{cols:['Unit','Item','Borrower','Days overdue'],rows:S.loans.filter(l=>!l.ret&&l.due<TODAY).map(l=>[l.unit,unitName(l.unit),uname(l.user),diffDays(l.due,TODAY)])}}
+ if(k==='Maintenance'){return{cols:['Unit','Item','Status'],rows:Object.values(S.units).filter(u=>['Needs Maintenance','Under Repair'].includes(u.status)).map(u=>[u.id,unitName(u.id),u.status])}}
+ return{cols:['Consumable','Stock','Threshold'],rows:S.cons.filter(c=>c.stock<=c.thr).map(c=>[c.name,c.stock,c.thr])}}
+route('reports','Reports','UC-24',()=>{const k=S.rep||'Inventory status';const d=reportData(k);const max=Math.max(1,...d.rows.map(r=>+r[1]||0));
+ return head(R.reports,'Choose a report, then copy it as CSV.')+`<div class="card" style="margin-bottom:14px"><div class="row"><div class="f sp" style="margin:0"><label for="rk">Report</label><select id="rk">${['Inventory status','Borrowing activity','Overdue units','Maintenance','Low stock'].map(x=>`<option ${x===k?'selected':''}>${x}</option>`).join('')}</select></div><div class="f" style="margin:0"><label for="rf">From</label><input id="rf" type="date" value="2026-12-01"></div><div class="f" style="margin:0"><label for="rt">To</label><input id="rt" type="date" value="${TODAY}"></div><button class="btn pri" data-a="csv" style="align-self:flex-end">Export CSV</button></div></div>
+ <div class="card tw"><h2>${k}</h2>${d.rows.length?`<table><thead><tr>${d.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r=>`<tr>${r.map((c,i)=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<div class="empty">Nothing to report for this period.</div>'}
+ ${k==='Inventory status'?`<div style="margin-top:14px">${d.rows.map(r=>`<div class="row" style="margin:4px 0"><span style="width:150px">${r[0]}</span><div class="bar" style="width:${r[1]/max*60}%"></div><span>${r[1]}</span></div>`).join('')}</div>`:''}</div>`});
+
+/* ---------- admin accounts (UC-3) ---------- */
+route('a-accounts','User accounts','UC-3',()=>head(R['a-accounts'],'Create accounts, assign one role each, deactivate or reactivate. History is kept.')+
+ `<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="btn pri" data-a="newacct">Create account</button></div><div class="card tw"><table><thead><tr><th>Org ID</th><th>Name</th><th>Role</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody>${S.users.map(u=>`<tr><td class="mono">${u.id}</td><td>${esc(u.name)}</td><td>${u.role}</td><td>${esc(u.email)}</td><td>${u.active?'<span class="pill p-ok">Active</span>':'<span class="pill p-mute">Deactivated</span>'}</td><td><button class="btn sm" data-a="setrole" data-v="${u.id}">Change role</button> ${u.active?(u.id===S.user.id?'':`<button class="btn sm dng" data-a="deact" data-v="${u.id}">Deactivate</button>`):`<button class="btn sm pri" data-a="react" data-v="${u.id}">Reactivate</button>`}</td></tr>`).join('')}</tbody></table></div>`);
+
+/* ---------- screen map ---------- */
+route('map','Screen map','all',()=>{const rows=Object.values(R).filter(r=>r.id!=='map').map(r=>{const roles=r.public?'Everyone (signed out)':Object.keys(NAV).filter(k=>NAV[k].some(g=>g[1].includes(r.id))).join(', ')||(r.id==='item'?'Borrower, Storekeeper, Administrator':'');return [r,roles]});
+ return head(R.map,'Every page in the prototype. Pages marked "opens from" are reached by clicking an item.')+`<div class="card tw map"><table><thead><tr><th>Page</th><th>Use case</th><th>Who sees it</th><th></th></tr></thead><tbody>${rows.map(([r,ro])=>`<tr><td><b>${r.title}</b></td><td class="mono">${r.uc}</td><td>${ro}${r.id==='item'?' (opens from Browse items)':''}</td><td><button class="btn sm" data-a="mapgo" data-v="${r.id}">Open</button></td></tr>`).join('')}</tbody></table></div>`});
+R.map.uc='';
+
+/* ---------- actions ---------- */
+const A={
+ logout(){S.user=null;go('login')},
+ demo(v){$('#oid').value=v;$('#pw').value='demo'},
+ login(){const id=val('oid'),pw=val('pw'),m=$('#lmsg');const u=S.users.find(x=>x.id.toLowerCase()===id.toLowerCase());
+  const err=t=>m.innerHTML=`<div class="msg m-bad">${t}</div>`;
+  if(!id||!pw)return err('Enter your organization ID and password.');
+  if(S.locked)return err('This account is locked for 15 minutes after 5 failed attempts. An email was sent to the address on the account.');
+  if(!u||pw.length<1)return err('Organization ID or password is incorrect.');
+  if(!u.active)return err('This account is deactivated. Ask an administrator to reactivate it.');
+  if(pw!=='demo'&&!['B-20231','K-1001','A-0001','B-20245'].includes(u.id)){}
+  const chips=true;if(pw!=='demo'&&!(S.fromChip)){S.fails++;if(S.fails>=5){S.locked=true;return err('Account locked for 15 minutes. We emailed you.')}return err(`Organization ID or password is incorrect. ${5-S.fails} attempt${5-S.fails===1?'':'s'} left.`)}
+  S.fails=0;S.user=u;S.tab={};go('dashboard')},
+ sendreset(){const u=S.users.find(x=>x.id.toLowerCase()===val('foid').toLowerCase());$('#fmsg').innerHTML=u?`<div class="msg m-ok">A reset link was sent to ${esc(u.email.replace(/^(.).*@/,'$1***@'))}. It expires in 30 minutes. <a href="#reset" style="color:inherit;font-weight:600">Open the link (prototype)</a></div>`:`<div class="msg m-bad">No account has that organization ID.</div>`},
+ setpw(){const a=val('np'),b=val('np2'),m=$('#rmsg');if(a.length<8)return m.innerHTML='<div class="msg m-bad">Use at least 8 characters.</div>';if(a!==b)return m.innerHTML='<div class="msg m-bad">The two passwords do not match.</div>';m.innerHTML='<div class="msg m-ok">Password updated. The link can no longer be used. <a href="#login" style="color:inherit;font-weight:600">Back to log in</a></div>'},
+ saveprofile(){const p=val('pphone'),e=val('pemail'),m=$('#pmsg');if(!/^\+?[\d\s-]{7,}$/.test(p))return m.innerHTML='<div class="msg m-bad">Enter a valid phone number.</div>';if(!/^\S+@\S+\.\S+$/.test(e))return m.innerHTML='<div class="msg m-bad">Enter a valid email address.</div>';
+  S.user.phone=p;if(e!==S.user.email){m.innerHTML=`<div class="msg m-info">Phone saved. We sent a confirmation link to ${esc(e)}. The new address is active after you open it.</div>`}else m.innerHTML='<div class="msg m-ok">Profile saved.</div>'},
+ altab(v){S.tab.al=v;render()},
+ readall(){S.alerts.forEach(a=>{if(a.to===S.user.id)a.read=true});render()},
+ openalert(v){const a=S.alerts.find(x=>String(x.id)===v);a.read=true;go(a.go&&R[a.go]?a.go:'dashboard')},
+ openitem(v){S.sel=v;S.pick={s:null,e:null};S.calOff=0;go('item')},
+ reqfor(v){S.reqSel=v;go('request')},
+ calnav(v){S.calOff=Math.max(0,Math.min(5,S.calOff+(+v)));render()},
+ pickday(v){const p=S.pick;if(!p.s||p.e)S.pick={s:v,e:null};else if(v>=p.s)p.e=v;else S.pick={s:v,e:null};render()},
+ reserve(){const it=item(S.sel),p=S.pick,s=p.s,e=p.e||p.s,m=$('#rmsg');const ps=val('ps'),pe=val('pe');
+  if(hasOverdue(S.user.id))return m.innerHTML='<div class="msg m-bad">You have an overdue item. Return it before making a new reservation.</div>';
+  if(it.units.every(u=>S.units[u].status==='Needs Maintenance'))return m.innerHTML='<div class="msg m-bad">This item is flagged Needs Maintenance and cannot be reserved.</div>';
+  const u=freeUnit(it,s,e);if(!u)return m.innerHTML='<div class="msg m-bad">That slot overlaps an existing reservation. Choose different dates.</div>';
+  const id='R-'+(++S.seq);S.resv.push({id,user:S.user.id,item:it.id,unit:u,s,e,ps,pe,status:'Active'});S.pick={s:null,e:null};
+  modal(`<h2>Reservation confirmed</h2><div class="msg m-ok">Your reservation ID is <b class="mono">${id}</b>.</div><table><tbody><tr><td>Item</td><td>${esc(it.name)} (${u})</td></tr><tr><td>Pickup</td><td>${fmt(s)}, ${ps}</td></tr><tr><td>Return</td><td>${fmt(e)}, ${pe}</td></tr></tbody></table><p class="sub" style="margin-top:10px">You will get a reminder 24 hours before pickup and before return.</p><div class="row"><button class="btn pri" data-a="closego" data-v="reservations">View my reservations</button><button class="btn" data-a="close">Close</button></div>`)},
+ close(){closeModal();render()},
+ closego(v){closeModal();go(v)},
+ chgres(v){const r=S.resv.find(x=>x.id===v);modal(`<h2>Change slot for ${r.id}</h2><div id="cmsg"></div><div class="grid g2"><div class="f"><label for="cs">Pickup date</label><input id="cs" type="date" min="${TODAY}" value="${r.s}"></div><div class="f"><label for="ce">Return date</label><input id="ce" type="date" min="${TODAY}" value="${r.e}"></div></div><div class="row"><button class="btn pri" data-a="savechg" data-v="${r.id}">Save new slot</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ savechg(v){const r=S.resv.find(x=>x.id===v),s=val('cs'),e=val('ce'),m=$('#cmsg');if(!s||!e||e<s)return m.innerHTML='<div class="msg m-bad">Return date must be on or after pickup date.</div>';if(s<TODAY)return m.innerHTML='<div class="msg m-bad">Pickup cannot be in the past.</div>';
+  const it=item(r.item);if(busy(r.unit,s,e,r.id)){const alt=freeUnit(it,s,e,r.id);if(!alt)return m.innerHTML='<div class="msg m-bad">The new slot is not free. Pick other dates.</div>';r.unit=alt}r.s=s;r.e=e;closeModal();toast('Slot changed');render()},
+ cancelres(v){modal(`<h2>Cancel reservation ${v}?</h2><p>The slot is released on the calendar straight away.</p><div class="row"><button class="btn dng" data-a="docancel" data-v="${v}">Cancel reservation</button><button class="btn" data-a="close">Keep it</button></div>`)},
+ docancel(v){S.resv.find(x=>x.id===v).status='Cancelled';closeModal();toast('Reservation cancelled');render()},
+ skcancel(v){modal(`<h2>Cancel reservation ${v}</h2><div id="kmsg"></div><div class="f"><label for="kr">Reason (required)</label><textarea id="kr" rows="2"></textarea></div><div class="row"><button class="btn dng" data-a="dokcancel" data-v="${v}">Cancel reservation</button><button class="btn" data-a="close">Back</button></div>`)},
+ dokcancel(v){const why=val('kr');if(!why)return $('#kmsg').innerHTML='<div class="msg m-bad">Enter a reason. The borrower will see it.</div>';const r=S.resv.find(x=>x.id===v);r.status='Cancelled by storekeeper';notify(r.user,'Reminder',`Your reservation ${r.id} was cancelled: ${why}`,'reservations');closeModal();toast('Cancelled. Borrower notified.');render()},
+ dmg(v){modal(`<h2>Report damage on ${v}</h2><div id="dmsg"></div><div class="f"><label for="dd">What is wrong?</label><textarea id="dd" rows="3"></textarea></div><div class="f"><label for="dp">Photo (optional, one file, up to 5 MB)</label><input id="dp" type="file" accept="image/*"></div><div class="row"><button class="btn pri" data-a="senddmg" data-v="${v}">Submit report</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ senddmg(v){const d=val('dd'),f=$('#dp').files[0],m=$('#dmsg');if(!d)return m.innerHTML='<div class="msg m-bad">Describe the damage.</div>';if(f&&f.size>5*1048576)return m.innerHTML='<div class="msg m-bad">The photo is over 5 MB. Choose a smaller file.</div>';
+  const id='D-'+(S.dmg.length+1);S.dmg.push({id,user:S.user.id,unit:v,desc:d,photo:f?f.name:'',t:TODAY,status:'Open'});S.users.filter(u=>u.role==='Storekeeper').forEach(u=>notify(u.id,'Maintenance',`Damage report ${id} on ${v} ${unitName(v)} needs review.`,'maint'));closeModal();toast('Report '+id+' sent to the storekeeper')},
+ submitreq(){const c=S.cons.find(x=>x.id===val('qi')),q=+val('qq'),m=$('#qmsg');S.reqSel=c.id;if(!(q>0))return m.innerHTML='<div class="msg m-bad">Enter a quantity of 1 or more.</div>';if(q>c.stock)return m.innerHTML=`<div class="msg m-bad">Only ${c.stock} ${c.unit} in stock. Lower the quantity.</div>`;
+  c.stock-=q;S.conLog.unshift({t:TODAY+' 10:30',who:S.user.name,item:c.name,qty:q});if(c.stock<=c.thr)S.users.filter(u=>u.role==='Storekeeper').forEach(u=>notify(u.id,'Low stock',`${c.name} is at ${c.stock} ${c.unit}, below the threshold of ${c.thr}.`,'consum'));render();$('#qmsg').innerHTML=`<div class="msg m-ok">Request logged. ${q} ${c.unit} deducted. ${c.stock} left.</div>`},
+ restock(v){const c=S.cons.find(x=>x.id===v);modal(`<h2>Restock ${esc(c.name)}</h2><div class="grid g2"><div class="f"><label for="rq">Quantity added</label><input id="rq" type="number" min="1" value="10"></div><div class="f"><label for="rd">Date</label><input id="rd" type="date" value="${TODAY}"></div></div><div class="row"><button class="btn pri" data-a="dorestock" data-v="${v}">Save restock</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ dorestock(v){const c=S.cons.find(x=>x.id===v),q=+val('rq');if(!(q>0))return;c.stock+=q;closeModal();toast('Restocked. '+c.name+' now '+c.stock);render()},
+ setthr(v){const c=S.cons.find(x=>x.id===v);modal(`<h2>Replacement threshold</h2><div class="f"><label for="th">Alert when stock is at or below</label><input id="th" type="number" min="0" value="${c.thr}"></div><div class="row"><button class="btn pri" data-a="dothr" data-v="${v}">Save</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ dothr(v){S.cons.find(x=>x.id===v).thr=+val('th');closeModal();render()},
+ additem(){modal(itemForm()+`<div class="row"><button class="btn pri" data-a="saveitem">Add item</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ edititem(v){S.editId=v;modal(itemForm(item(v))+`<div class="row"><button class="btn pri" data-a="saveitem" data-v="${v}">Save changes</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ saveitem(v){const n=val('in'),m=$('#imsg');if(!n)return m.innerHTML='<div class="msg m-bad">Enter an item name.</div>';
+  if(v){const it=item(v);Object.assign(it,{name:n,desc:val('id2'),cat:val('ic'),type:val('it'),loc:val('il')})}
+  else{const id='I-'+(S.items.length+1);const q=Math.max(1,+val('iq')||1);const t=val('it');const it={id,name:n,desc:val('id2'),cat:val('ic'),type:t,loc:val('il'),retired:false,units:[]};
+   if(t==='Consumable'){S.cons.push({id:'C-'+(S.cons.length+1),name:n,cat:it.cat,unit:'units',stock:q,thr:2,loc:it.loc})}
+   else{for(let i=0;i<q;i++){const uid='U-'+(1500+Object.keys(S.units).length);it.units.push(uid);S.units[uid]={id:uid,item:id,status:'In Storage',holder:null,chg:TODAY+' 10:30',hist:[{t:TODAY+' 10:30',x:'Registered. Status In Storage at '+it.loc}]}}S.items.push(it)}}
+  closeModal();toast('Saved');render()},
+ retireitem(v){modal(`<h2>Retire ${esc(item(v).name)}?</h2><p>It is removed from borrowing. Its history stays.</p><div class="row"><button class="btn dng" data-a="doretire" data-v="${v}">Retire item</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ doretire(v){const it=item(v);it.retired=true;it.units.forEach(u=>setStatus(u,'Retired','Item retired'));closeModal();render()},
+ addcat(){modal(`<h2>New category</h2><div class="f"><label for="cn">Name</label><input id="cn"></div><div class="row"><button class="btn pri" data-a="savecat">Create</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ savecat(){const n=val('cn');if(!n||S.cats.includes(n))return toast('Enter a new, unused name');S.cats.push(n);closeModal();render()},
+ rencat(v){modal(`<h2>Rename ${esc(v)}</h2><div class="f"><label for="cn">New name</label><input id="cn" value="${esc(v)}"></div><div class="row"><button class="btn pri" data-a="dorencat" data-v="${esc(v)}">Rename</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ dorencat(v){const n=val('cn');if(!n)return;S.cats[S.cats.indexOf(v)]=n;S.items.forEach(i=>{if(i.cat===v)i.cat=n});closeModal();render()},
+ delcat(v){const used=S.items.some(i=>i.cat===v);if(used)return modal(`<h2>Cannot delete ${esc(v)}</h2><p>Items still use this category. Move them to another category first.</p><button class="btn" data-a="close">OK</button>`);S.cats=S.cats.filter(c=>c!==v);render()},
+ addloc(){modal(`<h2>New storage location</h2><div class="grid g3"><div class="f"><label for="lr">Room</label><input id="lr" placeholder="Lab B"></div><div class="f"><label for="ls">Shelf</label><input id="ls" placeholder="Shelf 1"></div><div class="f"><label for="lb">Bin (optional)</label><input id="lb"></div></div><div class="row"><button class="btn pri" data-a="saveloc">Create</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ saveloc(){const r=val('lr'),s=val('ls');if(!r||!s)return toast('Room and shelf are required');S.locs.push(r+' / '+s+(val('lb')?' / '+val('lb'):''));closeModal();render()},
+ regunit(){modal(`<h2>Register a unit</h2><div class="f"><label for="ru2">Item</label><select id="ru2">${S.items.filter(i=>!i.retired).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></div><p class="sub">A new unique ID is generated. It is never reused.</p><div class="row"><button class="btn pri" data-a="doreg">Register</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ doreg(){const it=item(val('ru2'));const uid='U-'+(1500+Object.keys(S.units).length);it.units.push(uid);S.units[uid]={id:uid,item:it.id,status:'In Storage',holder:null,chg:TODAY+' 10:30',hist:[{t:TODAY+' 10:30',x:'Registered. Status In Storage at '+it.loc}]};closeModal();toast('Registered '+uid);render()},
+ label(v){const u=S.units[v];modal(`<h2>QR label</h2><div style="text-align:center;padding:10px;border:1px dashed var(--line);border-radius:8px">${qr(v).replace('class="qr"','class="qr" style="width:160px;height:160px"')}<div class="mono"><b>${v}</b></div><div>${esc(item(u.item).name)}</div></div><div class="row" style="margin-top:12px"><button class="btn pri" data-a="toast" data-v="Sent to the label printer (prototype)">Print label</button><button class="btn" data-a="close">Close</button></div>`)},
+ toast(v){toast(v)},
+ hist(v){const u=S.units[v];modal(`<h2>${v} · ${esc(unitName(v))}</h2><p>${stPill(u.status)} ${u.holder&&['Borrowed','Overdue'].includes(u.status)?'held by '+esc(uname(u.holder)):''}</p><h2>Movement history</h2><ul class="hist">${[...u.hist].reverse().map(h=>`<li><b>${h.t}</b><br>${esc(h.x)}</li>`).join('')}</ul><button class="btn" data-a="close" style="margin-top:12px">Close</button>`)},
+ startaudit(){S.auditLoc=val('aloc');const us=Object.values(S.units).filter(u=>item(u.item).loc===S.auditLoc).map(u=>u.id);S.audit={loc:S.auditLoc,units:us,seen:[],done:false}},
+ auditsee(v){const a=S.audit,i=a.seen.indexOf(v);i<0?a.seen.push(v):a.seen.splice(i,1)},
+ auditadd(){const v=val('ascan').toUpperCase(),a=S.audit;if(!S.units[v])return toast('Unknown unit ID');if(!a.units.includes(v))a.units.push(v);if(!a.seen.includes(v))a.seen.push(v);render()},
+ finishaudit(){const a=S.audit;a.diffs=a.units.filter(u=>{const here=['In Storage','Under Repair','Needs Maintenance'].includes(S.units[u].status);return here!==a.seen.includes(u)}).map(u=>({u,rec:['In Storage','Under Repair','Needs Maintenance'].includes(S.units[u].status)?'On shelf':S.units[u].status,cnt:a.seen.includes(u)?'Counted':'Not found'}));a.done=true},
+ confirmadj(){const why=val('areason');if(!why)return $('#admsg').innerHTML='<div class="msg m-bad">Enter a reason before confirming.</div>';S.audit.diffs.forEach(d=>S.units[d.u].hist.push({t:TODAY+' 10:30',x:'Audit adjustment: '+why}));toast('Adjustments recorded with reason');S.audit=null;render()},
+ endaudit(){S.audit=null;render()},
+ fillco(v){const[a,b]=v.split('|');$('#cu').value=a;$('#cb').value=b},
+ checkout(){const uid=val('cu').toUpperCase(),bid=val('cb').toUpperCase(),m=$('#comsg');const u=S.units[uid],b=S.users.find(x=>x.id===bid);
+  const bad=t=>m.innerHTML=`<div class="msg m-bad">${t}</div>`;
+  if(!u)return bad('Unit ID not found. Scan the label again or check the ID.');if(!b||b.role!=='Borrower'||!b.active)return bad('Organization ID is not an active borrower account.');
+  if(u.status==='Needs Maintenance')return bad(`${uid} is flagged Needs Maintenance and cannot be checked out.`);
+  if(['Under Repair','Retired'].includes(u.status))return bad(`${uid} is ${u.status} and cannot be checked out.`);
+  if(['Borrowed','Overdue'].includes(u.status))return bad(`${uid} is already on loan to ${esc(uname(u.holder))}.`);
+  if(hasOverdue(b.id))return bad(`${esc(b.name)} has an overdue item. Check out refused until it is returned.`);
+  const r=S.resv.find(x=>x.user===b.id&&x.unit===uid&&x.status==='Active');let due=addDays(TODAY,3),note='No reservation found. Default loan of 3 days.';
+  if(r){due=r.e;r.status='Fulfilled';note='Linked to reservation '+r.id+'. Due '+fmt(due)+', '+r.pe+'.'}
+  const id='L-'+(S.lseq++);S.loans.push({id,user:b.id,unit:uid,item:u.item,out:TODAY,due,ret:null});u.holder=b.id;setStatus(uid,'Borrowed','Checked out to '+b.name);
+  m.innerHTML=`<div class="msg m-ok"><b>${uid} ${esc(unitName(uid))}</b> checked out to ${esc(b.name)}. ${note}</div>`},
+ fillre(v){$('#ru').value=v},
+ doreturn(){const uid=val('ru').toUpperCase(),m=$('#remsg'),u=S.units[uid];const cond=document.querySelector('input[name=cond]:checked').value;
+  if(!u)return m.innerHTML='<div class="msg m-bad">Unit ID not found.</div>';const l=S.loans.find(x=>x.unit===uid&&!x.ret);if(!l)return m.innerHTML=`<div class="msg m-bad">${uid} is not on loan.</div>`;
+  l.ret=TODAY;u.holder=null;const note=val('rn');
+  if(cond==='Damaged'){setStatus(uid,'Needs Maintenance','Returned Damaged. '+note);S.dmg.push({id:'D-'+(S.dmg.length+1),user:l.user,unit:uid,desc:note||'Returned damaged',photo:'',t:TODAY,status:'Open'});m.innerHTML=`<div class="msg m-warn">${uid} returned as Damaged. Status set to Needs Maintenance and a damage report was opened.</div>`}
+  else{setStatus(uid,'In Storage','Returned in Good condition. '+note);m.innerHTML=`<div class="msg m-ok">${uid} returned. Status set to In Storage at its home location.</div>`}},
+ nudge(v){const l=S.loans.find(x=>x.id===v);notify(l.user,'Overdue',`${unitName(l.unit)} (${l.unit}) is overdue. Please return it to the store.`,'loans');toast('Reminder sent to '+uname(l.user))},
+ flag(){const us=Object.values(S.units).filter(u=>!MP.includes(u.status)&&!['Borrowed','Overdue'].includes(u.status));modal(`<h2>Flag a unit as Needs Maintenance</h2><div class="f"><label for="fu">Unit</label><select id="fu">${us.map(u=>`<option value="${u.id}">${u.id} · ${esc(unitName(u.id))}</option>`).join('')}</select></div><div class="f"><label for="fn">Note</label><input id="fn"></div><div class="row"><button class="btn pri" data-a="doflag">Flag unit</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ doflag(){const id=val('fu');const aff=S.resv.filter(r=>r.unit===id&&r.status==='Active');setStatus(id,'Needs Maintenance','Flagged Needs Maintenance. '+val('fn'));aff.forEach(r=>notify(r.user,'Reminder',`Reservation ${r.id} may be affected: ${unitName(id)} is in maintenance.`,'reservations'));closeModal();toast(aff.length?`Flagged. ${aff.length} reservation(s) affected, borrowers notified.`:'Flagged');render()},
+ torepair(v){setStatus(v,'Under Repair','Sent for repair');render()},
+ restore(v){const aff=S.resv.filter(r=>r.unit===v&&r.status==='Active');setStatus(v,'In Storage','Repair complete. Restored to storage');toast('Restored. Unit is bookable again.');render()},
+ retireunit(v){modal(`<h2>Retire ${v}?</h2><p>The unit is removed from borrowing and the calendar. History is kept.</p><div class="row"><button class="btn dng" data-a="doretireu" data-v="${v}">Retire unit</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ doretireu(v){setStatus(v,'Retired','Retired');closeModal();render()},
+ csv(){const d=reportData(val('rk'));const t=[d.cols,...d.rows].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');modal(`<h2>CSV export</h2><p class="sub">Downloads are off in this preview. Copy the text instead.</p><textarea id="csvt" rows="8" class="mono" readonly>${esc(t)}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="copycsv">Copy CSV</button><button class="btn" data-a="close">Close</button></div>`)},
+ copycsv(){try{navigator.clipboard.writeText($('#csvt').value).then(()=>toast('Copied'),()=>toast('Select the text and copy it'))}catch(e){toast('Select the text and copy it')}},
+ newacct(){modal(`<h2>Create account</h2><div id="namsg"></div><div class="f"><label for="nn">Full name</label><input id="nn"></div><div class="f"><label for="nid">Organization ID</label><input id="nid" placeholder="Must be unique"></div><div class="f"><label for="ne">Email</label><input id="ne" type="email"></div><div class="f"><label for="nr">Role</label><select id="nr"><option>Borrower</option><option>Storekeeper</option><option>Administrator</option></select></div><div class="row"><button class="btn pri" data-a="savenew">Create account</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ savenew(){const n=val('nn'),id=val('nid'),e=val('ne'),m=$('#namsg');if(!n||!id||!e)return m.innerHTML='<div class="msg m-bad">Fill in every field.</div>';if(S.users.some(u=>u.id.toLowerCase()===id.toLowerCase()))return m.innerHTML='<div class="msg m-bad">That organization ID is already in use.</div>';S.users.push({id,name:n,role:val('nr'),email:e,phone:'',active:true});closeModal();toast('Account created');render()},
+ setrole(v){const u=S.users.find(x=>x.id===v);modal(`<h2>Role for ${esc(u.name)}</h2><div class="f"><label for="sr">Role (one per account)</label><select id="sr">${['Borrower','Storekeeper','Administrator'].map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select></div><div class="row"><button class="btn pri" data-a="dosetrole" data-v="${v}">Save role</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ dosetrole(v){S.users.find(x=>x.id===v).role=val('sr');closeModal();render()},
+ deact(v){modal(`<h2>Deactivate ${esc(uname(v))}?</h2><p>They can no longer log in. Their borrowing history is kept.</p><div class="row"><button class="btn dng" data-a="dodeact" data-v="${v}">Deactivate</button><button class="btn" data-a="close">Cancel</button></div>`)},
+ dodeact(v){S.users.find(x=>x.id===v).active=false;closeModal();render()},
+ react(v){S.users.find(x=>x.id===v).active=true;toast('Reactivated with history and role');render()},
+ mapgo(v){if(R[v].public){S.user=null;go(v);return}go(v)}
+};
+function itemForm(it){it=it||{name:'',desc:'',cat:S.cats[0],type:'Non-consumable',loc:S.locs[0]};
+ return `<h2>${it.id?'Edit item':'Add item'}</h2><div id="imsg"></div><div class="f"><label for="in">Name</label><input id="in" value="${esc(it.name)}"></div><div class="f"><label for="id2">Description</label><input id="id2" value="${esc(it.desc)}"></div><div class="grid g2"><div class="f"><label for="ic">Category</label><select id="ic">${S.cats.map(c=>`<option ${c===it.cat?'selected':''}>${c}</option>`).join('')}</select></div><div class="f"><label for="il">Home location</label><select id="il">${S.locs.map(c=>`<option ${c===it.loc?'selected':''}>${c}</option>`).join('')}</select></div><div class="f"><label for="it">Type</label><select id="it"><option ${it.type==='Non-consumable'?'selected':''}>Non-consumable</option><option ${it.type==='Consumable'?'selected':''}>Consumable</option></select></div>${it.id?'':'<div class="f"><label for="iq">Quantity</label><input id="iq" type="number" min="1" value="1"></div>'}</div>`}
+
+/* demo chips bypass password checks */
+const _login=A.login;A.login=function(){S.fromChip=val('pw')==='demo';_login()};
+A.demo=function(v){$('#oid').value=v;$('#pw').value='demo'};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const a=e.target.closest('[data-a]');if(!a||a.tagName==='INPUT')return;
+ const fn=A[a.dataset.a];if(fn){fn(a.dataset.v);if(!['reserve','chgres','savechg','cancelres','docancel','skcancel','dokcancel','dmg','senddmg','submitreq','restock','setthr','additem','edititem','saveitem','retireitem','addcat','rencat','delcat','addloc','regunit','label','toast','hist','csv','copycsv','newacct','savenew','setrole','deact','flag','restock','login','demo','sendreset','setpw','saveprofile','checkout','doreturn','fillco','fillre','confirmadj','nudge','close','closego','mapgo','logout','openalert','openitem','reqfor','retireunit'].includes(a.dataset.a))render()}
+ else if(a.dataset.a==='login'){}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset&&t.dataset.a==='auditsee'){A.auditsee(t.dataset.v);return}
+ if(t.id==='bc'){S.filter.cat=t.value;render()}
+ if(t.id==='bs'){S.filter.st=t.value;render()}
+ if(t.id==='rk'){S.rep=t.value;render()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='bq'){S.filter.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#bq');if(n){n.focus();n.setSelectionRange(p,p)}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Enter'&&['oid','pw'].includes(e.target.id))A.login()});
+window.addEventListener('hashchange',()=>{closeModal();render()});
+render();
+</script>
+</body>
+</html>
